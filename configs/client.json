@@ -1,0 +1,20 @@
+{
+  "client_name": "node-a",
+  "server_url": "http://127.0.0.1:8080",
+  "interval_seconds": 5,
+  "processes": ["code"],
+  "redis": {
+    "enabled": true,
+    "address": "127.0.0.1:6379",
+    "password": "123456",
+    "db": 0
+  },
+  "mysql": {
+    "enabled": true,
+    "dsn": "root:123456@tcp(127.0.0.1:3306)/mysql?timeout=3s"
+  },
+  "docker": {
+    "enabled": false,
+    "host": ""
+  }
+}

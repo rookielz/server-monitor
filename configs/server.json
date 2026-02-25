@@ -1,0 +1,27 @@
+{
+  "addr": ":8080",
+  "username": "admin",
+  "password": "admin123",
+  "static_dir": "web",
+  "retention_seconds": 300,
+  "db_path": "data/server.db",
+  "proxy": {
+    "host": "127.0.0.1",
+    "port": 7890,
+    "scheme": "http",
+    "username": "",
+    "password": ""
+  },
+  "notify": {
+    "email_enabled": false,
+    "smtp_host": "smtp.example.com",
+    "smtp_port": 587,
+    "smtp_user": "",
+    "smtp_pass": "",
+    "email_from": "",
+    "email_to": "",
+    "telegram_enabled": false,
+    "telegram_bot_token": "",
+    "telegram_chat_id": ""
+  }
+}
