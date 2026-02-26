@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -46,8 +47,8 @@ func (s *HTTPServer) handleIndex(w http.ResponseWriter, r *http.Request) {
 	user, pass := q.Get("u"), q.Get("p")
 	if user != "" || pass != "" {
 		if token, ok := s.auth.Login(user, pass); ok {
-			http.SetCookie(w, &http.Cookie{Name: "sm_session", Value: token, Path: "/", HttpOnly: true})
-			http.Redirect(w, r, "/", http.StatusFound)
+			s.setAuthCookie(w, r, token)
+			http.Redirect(w, r, "/?token="+url.QueryEscape(token), http.StatusFound)
 			return
 		}
 	}
@@ -63,8 +64,8 @@ func (s *HTTPServer) handleLogin(w http.ResponseWriter, r *http.Request) {
 	user := r.Form.Get("username")
 	pass := r.Form.Get("password")
 	if token, ok := s.auth.Login(user, pass); ok {
-		http.SetCookie(w, &http.Cookie{Name: "sm_session", Value: token, Path: "/", HttpOnly: true})
-		http.Redirect(w, r, "/", http.StatusFound)
+		s.setAuthCookie(w, r, token)
+		http.Redirect(w, r, "/?token="+url.QueryEscape(token), http.StatusFound)
 		return
 	}
 	http.Error(w, "invalid username or password", http.StatusUnauthorized)
@@ -185,6 +186,23 @@ func (s *HTTPServer) servePage(w http.ResponseWriter, name string) {
 func (s *HTTPServer) loadStaticFile(name string) ([]byte, error) {
 	p := filepath.Join(s.staticDir, filepath.Clean(name))
 	return os.ReadFile(p)
+}
+
+func (s *HTTPServer) setAuthCookie(w http.ResponseWriter, r *http.Request, token string) {
+	secure := r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+	c := &http.Cookie{
+		Name:     "sm_session",
+		Value:    token,
+		Path:     "/",
+		HttpOnly: true,
+		Secure:   secure,
+	}
+	if secure {
+		c.SameSite = http.SameSiteNoneMode
+	} else {
+		c.SameSite = http.SameSiteLaxMode
+	}
+	http.SetCookie(w, c)
 }
 
 func EnvDurationSeconds(key string, defaultSeconds int) time.Duration {
